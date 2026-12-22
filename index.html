@@ -1,0 +1,1144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Shaurya Srivastava — AI Product Builder</title>
+<meta name="description" content="Shaurya Srivastava builds AI products people actually use — Paper Knife, Disassemble Lab, AgentDesk and LU PlaceMate." />
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0a0b09; --bg2:#101210; --panel:#131512; --panel2:#171a16;
+    --ink:#f2f3ec; --muted:#a7aba0; --faint:#6f7469;
+    --line:rgba(242,243,236,.12); --line2:rgba(242,243,236,.07);
+    --lime:#c6f24e; --lime-ink:#161c05; --amber:#ffb454; --sky:#8fd0ff; --rose:#ff9db1;
+    --radius:20px; --max:1240px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; overflow-x:clip}
+  body{overflow-x:clip}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Satoshi",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--lime); color:var(--lime-ink)}
+  a{color:inherit}
+  button{font:inherit; cursor:pointer; min-height:2.25rem}
+  .wrap{max-width:var(--max); margin:0 auto; padding:0 clamp(20px,4.5vw,48px)}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .display{font-family:"Clash Display","Satoshi",sans-serif}
+
+  /* film grain + column grid */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E");
+  }
+  #progress{position:fixed; top:0; left:0; height:3px; width:0; background:var(--lime); z-index:80}
+
+  /* ---------- nav ---------- */
+  nav{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    background:rgba(10,11,9,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line2);
+  }
+  .nav-in{display:flex; align-items:center; gap:18px; height:64px}
+  .brand{display:flex; align-items:center; gap:11px; text-decoration:none; font-weight:900; letter-spacing:.01em}
+  .brand .mark{
+    width:36px; height:36px; border-radius:10px; background:var(--lime); color:var(--lime-ink);
+    display:grid; place-items:center; font-family:"Clash Display",sans-serif; font-weight:700; font-size:17px;
+  }
+  .brand small{display:block; font-weight:500; color:var(--faint); font-size:11px; letter-spacing:.14em; text-transform:uppercase; line-height:1.2}
+  .nav-links{margin-left:auto; display:flex; gap:4px; align-items:center}
+  .nav-links a{
+    text-decoration:none; color:var(--muted); font-weight:700; font-size:14.5px;
+    padding:10px 13px; border-radius:999px; min-height:40px; display:inline-flex; align-items:center;
+  }
+  .nav-links a:hover{color:var(--ink); background:rgba(242,243,236,.07)}
+  .status{
+    display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--ink);
+    border:1px solid var(--line); border-radius:999px; padding:8px 14px; min-height:40px; white-space:nowrap;
+  }
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--lime); box-shadow:0 0 0 0 rgba(198,242,78,.55); animation:pulse 2.2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(198,242,78,0)}100%{box-shadow:0 0 0 0 rgba(198,242,78,0)}}
+  .brand,.nav-links a{white-space:nowrap}
+  @media(max-width:820px){ .nav-links a.hide-m{display:none} .brand small{display:none} }
+  @media(max-width:560px){ .status{display:none} .nav-links a{padding:10px 9px} .brand .surname{display:none} .brand{font-size:16px} }
+
+  /* ---------- hero ---------- */
+  header{position:relative; padding:158px 0 0; overflow:hidden}
+  #net{position:absolute; inset:0; width:100%; height:100%; opacity:.55; pointer-events:none}
+  .hero-glow{position:absolute; width:720px; height:720px; border-radius:50%; right:-260px; top:-300px;
+    background:radial-gradient(circle,rgba(198,242,78,.13),transparent 65%); pointer-events:none}
+  .hero{position:relative; z-index:2}
+  .hero-top{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; color:var(--muted);
+    font-size:12.5px; letter-spacing:.16em; text-transform:uppercase; font-weight:700}
+  .hero-top .lime{color:var(--lime)}
+  h1{
+    font-family:"Clash Display",sans-serif; font-weight:600; line-height:.94; letter-spacing:-.015em;
+    font-size:clamp(44px,11.5vw,152px); margin:26px 0 0; text-transform:uppercase;
+  }
+  h1 .row{display:block; overflow:hidden}
+  h1 .row>span{display:inline-block; padding-right:.09em; animation:rise 1s cubic-bezier(.2,.7,.2,1) both}
+  h1 .row:nth-child(2)>span{animation-delay:.12s}
+  @keyframes rise{from{transform:translateY(105%)}to{transform:translateY(0)}}
+  h1 .outline{color:transparent; -webkit-text-stroke:2px var(--ink)}
+  h1 .star{color:var(--lime); -webkit-text-stroke:0; display:inline-block; animation:spin 9s linear infinite; font-size:.42em; vertical-align:.9em}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hero-sub{display:grid; grid-template-columns:1.25fr .75fr; gap:36px; margin-top:40px; align-items:end}
+  @media(max-width:860px){ .hero-sub{grid-template-columns:1fr} }
+  .role-line{font-size:clamp(21px,3vw,30px); font-weight:700; line-height:1.35; margin:0}
+  .role-line .rot{color:var(--lime); border-bottom:2px dashed rgba(198,242,78,.45); white-space:nowrap}
+  .hero-copy{color:var(--muted); margin:14px 0 0; max-width:56ch; font-size:17.5px}
+  .hero-copy strong{color:var(--ink)}
+  .cta-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:26px}
+  .btn{
+    display:inline-flex; align-items:center; gap:9px; text-decoration:none; font-weight:900; font-size:15.5px;
+    padding:14px 24px; border-radius:999px; min-height:52px; border:1px solid var(--line);
+    transition:transform .18s ease, background .18s ease, color .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px)}
+  .btn.solid{background:var(--lime); color:var(--lime-ink); border-color:var(--lime)}
+  .btn.ghost{color:var(--ink); background:rgba(242,243,236,.03)}
+  .btn.ghost:hover{background:rgba(242,243,236,.09)}
+  .hero-card{
+    border:1px solid var(--line); border-radius:var(--radius); background:rgba(19,21,18,.78);
+    padding:20px 22px; backdrop-filter:blur(8px);
+  }
+  .hero-card .mono{font-size:11.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint)}
+  .hero-card ul{list-style:none; margin:12px 0 0; padding:0; display:grid; gap:9px; font-size:15px; font-weight:500}
+  .hero-card li{display:flex; gap:10px; align-items:baseline}
+  .hero-card li::before{content:"▸"; color:var(--lime); font-weight:900}
+  .stats{
+    position:relative; z-index:2; margin-top:58px; border-top:1px solid var(--line);
+    display:grid; grid-template-columns:repeat(4,1fr);
+  }
+  .stat{padding:26px 22px 30px; border-right:1px solid var(--line2)}
+  .stat:last-child{border-right:0}
+  .stat b{font-family:"Clash Display",sans-serif; font-weight:600; font-size:clamp(30px,4.4vw,50px); line-height:1; display:block; white-space:nowrap}
+  .stat b em{font-style:normal; color:var(--lime)}
+  .stat>span{color:var(--muted); font-size:13.5px; font-weight:700; letter-spacing:.04em; display:block; margin-top:8px}
+  @media(max-width:760px){ .stats{grid-template-columns:1fr 1fr} .stat{border-bottom:1px solid var(--line2)} .stat:nth-child(2){border-right:0} }
+
+  /* ---------- marquee ---------- */
+  .marquee{border-block:1px solid var(--line); background:var(--lime); color:var(--lime-ink); overflow:hidden; padding:13px 0; transform:rotate(-1.1deg) scale(1.02); margin:64px 0 8px}
+  .marquee-track{display:flex; gap:0; width:max-content; animation:scroll 26s linear infinite; font-family:"Clash Display",sans-serif; font-weight:600; font-size:19px; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap}
+  .marquee-track span{padding:0 18px}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section{padding:96px 0 10px}
+  .sec-head{display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:44px}
+  .sec-kicker{font-family:"JetBrains Mono",monospace; font-size:12.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--lime); margin:0 0 12px}
+  h2{font-family:"Clash Display",sans-serif; font-weight:600; font-size:clamp(38px,5.6vw,64px); line-height:1.02; margin:0; letter-spacing:-.01em}
+  h2 .outline{color:transparent; -webkit-text-stroke:1.6px var(--ink)}
+  .sec-note{color:var(--muted); max-width:38ch; margin:0; font-size:16px}
+  .reveal{transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1)}
+  .reveal.pre{opacity:0; transform:translateY(26px)}
+  .reveal.in{opacity:1; transform:none}
+
+  /* ---------- projects ---------- */
+  .project{
+    display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(26px,4vw,56px); align-items:center;
+    padding:52px 0; border-top:1px solid var(--line);
+  }
+  .project.flip .p-visual{order:2}
+  .project>*{min-width:0}
+  @media(max-width:900px){ .project{grid-template-columns:minmax(0,1fr); padding:40px 0} .project.flip .p-visual{order:0} }
+  .p-num{font-family:"JetBrains Mono",monospace; color:var(--faint); font-size:13px; letter-spacing:.18em}
+  .p-num b{color:var(--lime); font-weight:700}
+  .project h3{font-family:"Clash Display",sans-serif; font-weight:600; font-size:clamp(34px,4.6vw,52px); line-height:1.02; margin:12px 0 6px}
+  .p-tag{font-size:18px; font-weight:700; color:var(--ink); margin:0 0 12px}
+  .p-desc{color:var(--muted); margin:0 0 20px; max-width:52ch}
+  .p-desc strong{color:var(--ink)}
+  .tags{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px; padding:0; list-style:none}
+  .tags li{font-family:"JetBrains Mono",monospace; font-size:12px; letter-spacing:.05em; border:1px solid var(--line); border-radius:999px; padding:6px 12px; color:var(--muted)}
+  .p-links{display:flex; gap:10px; flex-wrap:wrap}
+  .p-links a{
+    display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:900; font-size:14.5px;
+    padding:12px 20px; min-height:48px; border-radius:999px; border:1px solid var(--line);
+    transition:transform .18s ease, background .18s ease, color .18s ease;
+  }
+  .p-links a:hover{transform:translateY(-2px)}
+  .p-links a.live{background:var(--ink); color:#101210; border-color:var(--ink)}
+  .p-links a.live:hover{background:var(--lime); border-color:var(--lime)}
+  .p-metric{display:flex; gap:26px; flex-wrap:wrap; margin-top:24px; padding-top:20px; border-top:1px dashed var(--line)}
+  .p-metric div b{font-family:"Clash Display",sans-serif; font-size:26px; font-weight:600; display:block; line-height:1.1}
+  .p-metric div span{color:var(--faint); font-size:12.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase}
+
+  /* mock browser visual */
+  .p-visual{perspective:1100px}
+  .mock{
+    border:1px solid var(--line); border-radius:18px; background:var(--panel); overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.5); transition:transform .35s ease; will-change:transform;
+  }
+  .mock-bar{display:flex; align-items:center; gap:7px; padding:12px 16px; border-bottom:1px solid var(--line2); background:var(--bg2)}
+  .mock-bar i{width:10px; height:10px; border-radius:50%; background:#33382f; display:block}
+  .mock-bar i:first-child{background:#ff6b5e}.mock-bar i:nth-child(2){background:#ffb454}.mock-bar i:nth-child(3){background:#7ee08a}
+  .mock-url{margin-left:10px; min-width:0; font-family:"JetBrains Mono",monospace; font-size:11.5px; color:var(--faint); background:rgba(242,243,236,.05); border-radius:7px; padding:4px 11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .mock-body{padding:22px; min-height:290px; position:relative}
+  @media(max-width:520px){ .mock-body{padding:16px; min-height:250px} }
+
+  /* Paper Knife mock */
+  .pk-tools{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+  .pk-tool{border:1px solid var(--line2); border-radius:12px; padding:13px 12px; background:var(--panel2); font-size:12.5px; font-weight:700}
+  .pk-tool svg{display:block; margin-bottom:8px}
+  .pk-tool small{display:block; color:var(--faint); font-weight:500; font-size:11px; margin-top:2px}
+  .pk-drop{margin-top:12px; border:1.5px dashed rgba(198,242,78,.45); border-radius:12px; padding:16px; text-align:center; color:var(--muted); font-size:13.5px; font-weight:700}
+  .pk-drop b{color:var(--lime)}
+  .pk-badge{position:absolute; top:16px; right:16px; background:var(--lime); color:var(--lime-ink); font-weight:900; font-size:12px; border-radius:999px; padding:5px 12px; transform:rotate(3deg)}
+
+  /* Disassemble mock */
+  .dl-stage{position:relative; height:252px; display:grid; place-items:center}
+  .dl-layer{position:absolute; width:min(330px,82%); height:104px; border-radius:14px; border:1px solid var(--line);
+    display:flex; align-items:flex-end; padding:10px 14px; font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    transform:rotateX(52deg) rotateZ(-24deg); transform-style:preserve-3d}
+  .dl-l1{top:6px; background:linear-gradient(135deg,rgba(143,208,255,.28),rgba(143,208,255,.06)); color:var(--sky)}
+  .dl-l2{top:56px; background:linear-gradient(135deg,rgba(198,242,78,.30),rgba(198,242,78,.06)); color:var(--lime)}
+  .dl-l3{top:106px; background:linear-gradient(135deg,rgba(255,180,84,.30),rgba(255,180,84,.06)); color:var(--amber)}
+  .dl-l4{top:156px; background:linear-gradient(135deg,rgba(255,157,177,.26),rgba(255,157,177,.05)); color:var(--rose)}
+  .dl-chip{position:absolute; width:64px; height:64px; border-radius:12px; background:#1c201a; border:1px solid rgba(198,242,78,.55);
+    display:grid; place-items:center; font-family:"JetBrains Mono",monospace; font-size:10px; color:var(--lime); top:74px; left:50%; margin-left:-32px;
+    transform:rotateX(52deg) rotateZ(-24deg); box-shadow:0 14px 30px rgba(0,0,0,.5)}
+  .dl-search{display:flex; gap:8px; margin-top:4px}
+  .dl-search span{flex:1; border:1px solid var(--line); border-radius:999px; padding:10px 16px; font-size:13.5px; color:var(--muted); font-family:"JetBrains Mono",monospace}
+  .dl-search b{background:var(--lime); color:var(--lime-ink); border-radius:999px; padding:10px 18px; font-size:13.5px; display:inline-flex; align-items:center}
+
+  /* AgentDesk mock */
+  .ad-wave{display:flex; align-items:center; gap:4px; height:64px; margin:6px 0 18px}
+  .ad-wave i{flex:1; border-radius:99px; background:var(--lime); opacity:.85; animation:wave 1.6s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+  .ad-bubble{border:1px solid var(--line2); background:var(--panel2); border-radius:16px 16px 16px 5px; padding:13px 16px; font-size:14.5px; max-width:88%; margin-bottom:10px}
+  .ad-bubble.me{margin-left:auto; border-radius:16px 16px 5px 16px; background:rgba(198,242,78,.12); border-color:rgba(198,242,78,.35)}
+  .ad-bubble small{display:block; color:var(--faint); font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; margin-bottom:4px}
+  .ad-lang{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+  .ad-lang span{font-family:"JetBrains Mono",monospace; font-size:11.5px; border:1px solid var(--line); padding:5px 11px; border-radius:999px; color:var(--muted)}
+  .ad-lang span.on{color:var(--lime-ink); background:var(--lime); border-color:var(--lime); font-weight:700}
+
+  /* PlaceMate mock */
+  .pm-row{display:flex; align-items:center; gap:13px; border:1px solid var(--line2); background:var(--panel2); border-radius:14px; padding:13px 15px; margin-bottom:10px}
+  .pm-logo{width:42px; height:42px; border-radius:11px; display:grid; place-items:center; font-family:"Clash Display",sans-serif; font-weight:700; font-size:16px; flex:none}
+  .pm-row b{display:block; font-size:14.5px; line-height:1.3}
+  .pm-row small{color:var(--faint); font-size:12.5px}
+  .pm-pill{margin-left:auto; font-family:"JetBrains Mono",monospace; font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; padding:5px 10px; border-radius:999px; flex:none}
+  .pm-pill.ok{background:rgba(198,242,78,.15); color:var(--lime)}
+  .pm-pill.wait{background:rgba(255,180,84,.15); color:var(--amber)}
+  .pm-pill.info{background:rgba(143,208,255,.15); color:var(--sky)}
+  .pm-roles{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+  .pm-roles span{flex:1; text-align:center; border:1px solid var(--line); border-radius:11px; padding:10px 6px; font-size:13px; font-weight:800; min-width:96px}
+  .pm-roles span.on{background:var(--ink); color:#101210; border-color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Shaurya Srivastava — home">
+      <span class="mark">S</span>
+      <span>Shaurya <span class="surname">Srivastava</span><small>AI Product Builder</small></span>
+    </a>
+    <div class="nav-links">
+      <a href="#work" class="hide-m">Work</a>
+      <a href="#ask" class="hide-m">Ask AI</a>
+      <a href="#stack" class="hide-m">Stack</a>
+      <a href="#about">About</a>
+      <span class="status"><span class="dot"></span>Open to work</span>
+      <a href="#contact" style="color:var(--lime);font-weight:900">Hire me →</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="wrap hero">
+    <div class="hero-top mono">
+      <span>Portfolio <span class="lime">/ 2026</span></span>
+      <span>Lucknow, India · Working worldwide</span>
+      <span>B.Tech CSE ’27</span>
+    </div>
+
+    <h1 aria-label="Shaurya Srivastava">
+      <span class="row"><span>Shaurya<span class="star" aria-hidden="true">✦</span></span></span>
+      <span class="row"><span class="outline">Srivastava</span></span>
+    </h1>
+
+    <div class="hero-sub">
+      <div>
+        <p class="role-line">I build <span class="rot" id="rotator">AI products</span><br />people actually use.</p>
+        <p class="hero-copy">Not demos. Not tutorials. <strong>Shipped products</strong> — a PDF toolkit with <strong>12,000+ users</strong>, a 3D teardown lab covering <strong>106+ devices</strong>, a Hindi voice AI agent, and a placement portal used end-to-end by three roles. Final-year CSE engineer, shipping like a founder.</p>
+        <div class="cta-row">
+          <a class="btn solid" href="#work">See the work ↓</a>
+          <a class="btn ghost" href="#ask">✦ Ask my AI about me</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label="Availability">
+        <span class="mono">Currently</span>
+        <ul>
+          <li>Open to remote internships &amp; entry-level roles</li>
+          <li>Full-time from Q3 2027 · global hours friendly</li>
+          <li>Building in public on GitHub — @ershaurya0227</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="stats" role="list" aria-label="Key numbers">
+      <div class="stat" role="listitem"><b><span data-count="12000">12,000</span><em>+</em></b><span>Paper Knife active users</span></div>
+      <div class="stat" role="listitem"><b>4.8<em>/5</em></b><span>Paper Knife user rating</span></div>
+      <div class="stat" role="listitem"><b><span data-count="106">106</span><em>+</em></b><span>Devices in Disassemble Lab</span></div>
+      <div class="stat" role="listitem"><b><span data-count="4">4</span></b><span>Live products shipped</span></div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marquee"></div>
+  </div>
+</header>
+
+<main>
+<!-- ============ WORK ============ -->
+<section id="work">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">01 — Selected work</p>
+        <h2>Shipped, live,<br /><span class="outline">and used.</span></h2>
+      </div>
+      <p class="sec-note">Every project below is real, public and clickable. No mockups pretending to be products — the previews are drawn, the products behind them are not.</p>
+    </div>
+
+    <!-- Paper Knife -->
+    <article class="project reveal">
+      <div class="p-visual">
+        <div class="mock" data-tilt>
+          <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">paper knife — pdf toolkit</span></div>
+          <div class="mock-body">
+            <span class="pk-badge">★ 4.8 / 5</span>
+            <div class="pk-tools" id="pkTools"></div>
+            <div class="pk-drop">Drop a PDF here — <b>it never leaves your browser</b></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="p-num"><b>01</b> &nbsp;/&nbsp; FLAGSHIP PRODUCT</p>
+        <h3>Paper Knife</h3>
+        <p class="p-tag">The PDF toolkit that respects your files.</p>
+        <p class="p-desc">A full PDF suite — merge, split, compress, convert, sign — running <strong>100% client-side</strong> in React + TypeScript. No uploads, no servers holding your documents, no waiting rooms. It grew to <strong>12,000+ active users in six weeks</strong> purely on usefulness.</p>
+        <ul class="tags"><li>React</li><li>TypeScript</li><li>Client-side PDF</li><li>Privacy-first</li></ul>
+        <div class="p-links">
+          <a class="live" href="https://github.com/ershaurya0227/PaperKnife-by-Shaurya" target="_blank" rel="noopener">View on GitHub ↗</a>
+        </div>
+        <div class="p-metric">
+          <div><b>12,000+</b><span>Active users</span></div>
+          <div><b>6 weeks</b><span>To get there</span></div>
+          <div><b>0 files</b><span>Uploaded, ever</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Disassemble Lab -->
+    <article class="project flip reveal">
+      <div class="p-visual">
+        <div class="mock" data-tilt>
+          <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">ershaurya0227.github.io/disassemble-lab</span></div>
+          <div class="mock-body">
+            <div class="dl-stage" aria-hidden="true">
+              <div class="dl-layer dl-l1">Display assembly</div>
+              <div class="dl-layer dl-l2">Logic board</div>
+              <div class="dl-layer dl-l3">Battery cell</div>
+              <div class="dl-layer dl-l4">Chassis</div>
+              <div class="dl-chip">SoC</div>
+            </div>
+            <div class="dl-search"><span>“iPhone 15 Pro…”</span><b>Explode it</b></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="p-num"><b>02</b> &nbsp;/&nbsp; 3D ON THE WEB</p>
+        <h3>Disassemble Lab</h3>
+        <p class="p-tag">Type any device. Watch it explode into parts.</p>
+        <p class="p-desc">Search <strong>106+ landmark phones, laptops, headphones and earphones from 2000 to today</strong> — a Nokia 3310 to the latest MacBook — and see every component separate in 3D with a guided teardown, X-RAY view and camera presets. Ships as <strong>web, installable PWA and an Android project</strong>, with 22/22 tests passing.</p>
+        <ul class="tags"><li>3D Web</li><li>JavaScript</li><li>PWA</li><li>Android</li><li>Device database</li></ul>
+        <div class="p-links">
+          <a class="live" href="https://ershaurya0227.github.io/disassemble-lab/" target="_blank" rel="noopener">Try it live ↗</a>
+          <a href="https://github.com/ershaurya0227/disassemble-lab" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://github.com/ershaurya0227/disassemble-lab/archive/refs/heads/main.zip">Download ↓</a>
+        </div>
+        <div class="p-metric">
+          <div><b>106+</b><span>Devices modelled</span></div>
+          <div><b>2000→now</b><span>Era coverage</span></div>
+          <div><b>22/22</b><span>Tests passing</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- AgentDesk -->
+    <article class="project reveal">
+      <div class="p-visual">
+        <div class="mock" data-tilt>
+          <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">agentdesk — voice ai</span></div>
+          <div class="mock-body">
+            <div class="ad-wave" id="wave" aria-hidden="true"></div>
+            <div class="ad-bubble me"><small>You · Hinglish</small>Kal subah 9 baje ke liye meeting set kar do, aur summary bhi bhej dena.</div>
+            <div class="ad-bubble"><small>AgentDesk</small>Done ✓ Meeting kal 9:00 AM pe set hai. Summary ready karke bhej di hai.</div>
+            <div class="ad-lang"><span class="on">हिंदी</span><span class="on">Hinglish</span><span>English</span><span>Voice in → action out</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="p-num"><b>03</b> &nbsp;/&nbsp; VOICE AI AGENT</p>
+        <h3>AgentDesk</h3>
+        <p class="p-tag">An AI agent that speaks your language. Literally.</p>
+        <p class="p-desc">Most voice AI breaks the moment you switch to Hinglish. AgentDesk is built for how India actually talks — <strong>Hindi and Hinglish voice commands</strong> that turn into real actions, with a live web frontend and its own backend. Because the next billion users won’t be speaking textbook English.</p>
+        <ul class="tags"><li>Voice AI</li><li>AI Agents</li><li>Hindi / Hinglish</li><li>Full-stack</li></ul>
+        <div class="p-links">
+          <a class="live" href="https://ershaurya0227.github.io/agentdesk/static/" target="_blank" rel="noopener">Try it live ↗</a>
+          <a href="https://github.com/ershaurya0227/agentdesk" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div class="p-metric">
+          <div><b>2</b><span>Languages, natively</span></div>
+          <div><b>Voice→act</b><span>Not just chat</span></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- LU PlaceMate -->
+    <article class="project flip reveal">
+      <div class="p-visual">
+        <div class="mock" data-tilt>
+          <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">ershaurya0227.github.io/lu-placemate</span></div>
+          <div class="mock-body">
+            <div class="pm-row">
+              <span class="pm-logo" style="background:rgba(198,242,78,.18);color:var(--lime)">A</span>
+              <span><b>Software Engineer — Campus Drive</b><small>Application submitted</small></span>
+              <span class="pm-pill ok">Shortlisted</span>
+            </div>
+            <div class="pm-row">
+              <span class="pm-logo" style="background:rgba(143,208,255,.18);color:var(--sky)">B</span>
+              <span><b>Product Intern — Campus Drive</b><small>Under recruiter review</small></span>
+              <span class="pm-pill wait">In review</span>
+            </div>
+            <div class="pm-row">
+              <span class="pm-logo" style="background:rgba(255,180,84,.18);color:var(--amber)">C</span>
+              <span><b>Data Analyst — Campus Drive</b><small>Drive approved by officer</small></span>
+              <span class="pm-pill info">Open</span>
+            </div>
+            <div class="pm-roles"><span class="on">Student</span><span>Recruiter</span><span>Officer</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="p-num"><b>04</b> &nbsp;/&nbsp; FULL PRODUCT, THREE ROLES</p>
+        <h3>LU PlaceMate</h3>
+        <p class="p-tag">A placement portal that works end-to-end.</p>
+        <p class="p-desc">Recruiter creates a drive → placement officer approves → student applies → recruiter shortlists → student sees the update. <strong>Three complete role journeys</strong> in plain HTML/CSS/JavaScript with hash routing — no framework, no build step, opens anywhere. Student project, not an official University of Lucknow website.</p>
+        <ul class="tags"><li>JavaScript</li><li>Multi-role UX</li><li>Hash routing</li><li>Zero dependencies</li></ul>
+        <div class="p-links">
+          <a class="live" href="https://ershaurya0227.github.io/lu-placemate/" target="_blank" rel="noopener">Try it live ↗</a>
+          <a href="https://github.com/ershaurya0227/lu-placemate" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+        <div class="p-metric">
+          <div><b>3 roles</b><span>End-to-end flows</span></div>
+          <div><b>0</b><span>Dependencies</span></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<style>
+  /* ---------- ask ai ---------- */
+  .ask-grid{display:grid; grid-template-columns:.85fr 1.15fr; gap:clamp(26px,4vw,56px); align-items:start}
+  .ask-grid>*,.about-grid>*,.hero-sub>*{min-width:0}
+  @media(max-width:900px){ .ask-grid{grid-template-columns:minmax(0,1fr)} }
+  .ask-copy p{color:var(--muted); max-width:46ch}
+  .ask-copy p strong{color:var(--ink)}
+  .chips{display:flex; flex-wrap:wrap; gap:9px; margin-top:22px}
+  .chip{
+    background:transparent; color:var(--ink); border:1px solid var(--line); border-radius:999px;
+    padding:11px 17px; font-weight:700; font-size:14px; min-height:44px;
+    transition:background .16s ease, color .16s ease, transform .16s ease;
+  }
+  .chip:hover{background:var(--lime); color:var(--lime-ink); border-color:var(--lime); transform:translateY(-1px)}
+  .terminal{
+    border:1px solid var(--line); border-radius:18px; background:#0d0f0c; overflow:hidden;
+    box-shadow:0 30px 70px rgba(0,0,0,.5);
+  }
+  .term-bar{display:flex; align-items:center; gap:8px; padding:13px 18px; border-bottom:1px solid var(--line2); background:var(--bg2)}
+  .term-bar i{width:10px;height:10px;border-radius:50%;background:#33382f;display:block}
+  .term-bar .mono{font-size:12px; color:var(--muted); margin-left:8px; letter-spacing:.08em}
+  .term-bar .live-dot{margin-left:auto; display:inline-flex; align-items:center; gap:7px; font-size:11.5px; font-weight:800; color:var(--lime); letter-spacing:.12em}
+  #chatLog{height:380px; overflow-y:auto; padding:22px; display:flex; flex-direction:column; gap:14px; scroll-behavior:smooth}
+  @media(max-width:520px){ #chatLog{height:340px; padding:16px} }
+  .msg{max-width:88%; overflow-wrap:anywhere; padding:13px 17px; border-radius:16px; font-size:15.5px; line-height:1.55; white-space:pre-wrap}
+  .msg.bot{background:var(--panel2); border:1px solid var(--line2); border-bottom-left-radius:5px; align-self:flex-start}
+  .msg.bot::before{content:"SHAURYA.AI"; display:block; font-family:"JetBrains Mono",monospace; font-size:10px; letter-spacing:.18em; color:var(--lime); margin-bottom:6px}
+  .msg.me{background:var(--lime); color:var(--lime-ink); font-weight:700; border-bottom-right-radius:5px; align-self:flex-end}
+  .msg a{color:var(--lime); font-weight:800}
+  .typing{display:inline-flex; gap:5px; padding:6px 2px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  .ask-form{display:flex; gap:10px; padding:16px; border-top:1px solid var(--line2); background:var(--bg2)}
+  .ask-form input{
+    flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    color:var(--ink); padding:13px 20px; font:inherit; font-size:15.5px; min-height:52px; outline:none;
+  }
+  .ask-form input:focus{border-color:var(--lime)}
+  .ask-form input::placeholder{color:var(--faint)}
+  .ask-form button{
+    background:var(--lime); color:var(--lime-ink); border:0; border-radius:999px; font-weight:900;
+    padding:0 26px; min-height:52px; font-size:15px; flex:none;
+  }
+  .ask-form button:hover{filter:brightness(1.07)}
+
+  /* ---------- stack ---------- */
+  .stack-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media(max-width:900px){ .stack-grid{grid-template-columns:1fr 1fr} }
+  @media(max-width:560px){ .stack-grid{grid-template-columns:1fr} }
+  .stack-card{border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); padding:26px; transition:border-color .2s ease, transform .2s ease}
+  .stack-card:hover{border-color:rgba(198,242,78,.5); transform:translateY(-3px)}
+  .stack-card .mono{font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--lime)}
+  .stack-card h3{font-family:"Clash Display",sans-serif; font-weight:600; font-size:25px; margin:10px 0 14px}
+  .stack-card ul{list-style:none; margin:0; padding:0; display:grid; gap:8px; color:var(--muted); font-size:15px; font-weight:500}
+  .stack-card li{display:flex; justify-content:space-between; gap:12px; border-bottom:1px dashed var(--line2); padding-bottom:8px}
+  .stack-card li:last-child{border-bottom:0; padding-bottom:0}
+  .stack-card li b{color:var(--ink); font-weight:700}
+  .lvl{font-family:"JetBrains Mono",monospace; font-size:11px; color:var(--faint); letter-spacing:.06em; white-space:nowrap; padding-top:4px}
+
+  /* ---------- about ---------- */
+  .about-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(26px,4vw,60px); align-items:start}
+  @media(max-width:900px){ .about-grid{grid-template-columns:minmax(0,1fr)} }
+  .about-lead{font-family:"Clash Display",sans-serif; font-weight:500; font-size:clamp(26px,3.4vw,38px); line-height:1.28; margin:0 0 22px}
+  .about-lead .hl{color:var(--lime)}
+  .about-grid p.body{color:var(--muted); max-width:58ch}
+  .about-grid p.body strong{color:var(--ink)}
+  .timeline{border-top:1px solid var(--line)}
+  .tl{display:grid; grid-template-columns:118px 1fr; gap:18px; padding:20px 0; border-bottom:1px solid var(--line2)}
+  .tl .when{font-family:"JetBrains Mono",monospace; font-size:12.5px; color:var(--lime); letter-spacing:.06em; padding-top:4px}
+  .tl b{display:block; font-size:17px}
+  .tl span{color:var(--muted); font-size:14.5px}
+  @media(max-width:480px){ .tl{grid-template-columns:1fr; gap:4px} }
+  .now-card{margin-top:22px; border:1px solid rgba(198,242,78,.4); background:rgba(198,242,78,.06); border-radius:var(--radius); padding:22px 24px}
+  .now-card .mono{font-size:11.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--lime)}
+  .now-card p{margin:9px 0 0; color:var(--ink); font-weight:500}
+
+  /* ---------- services ---------- */
+  .svc{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+  @media(max-width:900px){ .svc{grid-template-columns:1fr} }
+  .svc-card{border:1px solid var(--line); border-radius:var(--radius); padding:30px 28px; background:var(--panel); position:relative; overflow:hidden}
+  .svc-card .big{font-family:"Clash Display",sans-serif; font-size:64px; font-weight:600; line-height:1; color:transparent; -webkit-text-stroke:1.4px rgba(242,243,236,.35)}
+  .svc-card h3{font-family:"Clash Display",sans-serif; font-weight:600; font-size:27px; margin:18px 0 10px}
+  .svc-card p{color:var(--muted); margin:0; font-size:15.5px}
+  .svc-card.featured{background:var(--lime); color:var(--lime-ink); border-color:var(--lime)}
+  .svc-card.featured .big{-webkit-text-stroke:1.4px rgba(22,28,5,.5)}
+  .svc-card.featured p{color:rgba(22,28,5,.78); font-weight:500}
+
+  /* ---------- contact ---------- */
+  #contact{padding-bottom:0}
+  .contact-box{
+    border:1px solid var(--line); border-radius:28px; padding:clamp(34px,6vw,72px);
+    background:radial-gradient(720px 420px at 85% -10%, rgba(198,242,78,.14), transparent 65%), var(--panel);
+    text-align:left; position:relative; overflow:hidden;
+  }
+  .contact-box h2{font-size:clamp(42px,7vw,84px)}
+  .contact-box p{color:var(--muted); max-width:52ch; font-size:17.5px}
+  .contact-actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:30px; align-items:center}
+  .copy-note{font-family:"JetBrains Mono",monospace; font-size:12.5px; color:var(--lime); min-height:20px}
+  .socials{display:flex; gap:10px; flex-wrap:wrap; margin-top:34px; padding-top:26px; border-top:1px solid var(--line2)}
+  .socials a{
+    text-decoration:none; font-weight:800; font-size:14.5px; border:1px solid var(--line); border-radius:999px;
+    padding:11px 19px; min-height:46px; display:inline-flex; align-items:center; gap:8px;
+    transition:background .16s ease, color .16s ease, transform .16s ease;
+  }
+  .socials a:hover{background:var(--ink); color:#101210; transform:translateY(-2px)}
+  footer{margin-top:80px; border-top:1px solid var(--line2); padding:30px 0 44px}
+  .foot{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; color:var(--faint); font-size:13.5px; font-weight:600}
+  .foot a{color:var(--muted); text-decoration:none; padding:6px 2px}
+  .foot a:hover{color:var(--lime)}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important}
+    html{scroll-behavior:auto}
+    .reveal{opacity:1; transform:none}
+  }
+</style>
+
+<!-- ============ ASK AI ============ -->
+<section id="ask">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">02 — Interactive</p>
+        <h2>Don’t read my résumé.<br /><span class="outline">Interrogate it.</span></h2>
+      </div>
+      <p class="sec-note">A tiny AI trained on exactly one subject: me. Ask about projects, skills, availability — it answers instantly, no cover letter required.</p>
+    </div>
+
+    <div class="ask-grid">
+      <div class="ask-copy reveal">
+        <p>Recruiters spend <strong>seconds</strong> on a portfolio. So instead of hoping you scroll, I built the part that answers back. <strong>Try a question</strong> — or type your own.</p>
+        <div class="chips" id="chips">
+          <button class="chip" type="button">Why should we hire Shaurya?</button>
+          <button class="chip" type="button">Show me his best project</button>
+          <button class="chip" type="button">What’s his tech stack?</button>
+          <button class="chip" type="button">Is he available to start?</button>
+          <button class="chip" type="button">Tell me about Paper Knife</button>
+          <button class="chip" type="button">How do I contact him?</button>
+          <button class="chip" type="button">Where is he based?</button>
+          <button class="chip" type="button">Download Disassemble Lab</button>
+        </div>
+      </div>
+
+      <div class="terminal reveal" aria-label="Ask Shaurya AI chat">
+        <div class="term-bar"><i></i><i></i><i></i>
+          <span class="mono">shaurya.ai — ask me anything</span>
+          <span class="live-dot"><span class="dot"></span>LIVE</span>
+        </div>
+        <div id="chatLog" aria-live="polite"></div>
+        <form class="ask-form" id="askForm">
+          <input id="askInput" type="text" placeholder="Ask about projects, skills, hiring…" autocomplete="off" maxlength="300" aria-label="Ask a question about Shaurya" />
+          <button type="submit">Ask ↵</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STACK ============ -->
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">03 — Toolbox</p>
+        <h2>Stack, proven<br /><span class="outline">in production.</span></h2>
+      </div>
+      <p class="sec-note">Nothing here is “familiar with”. Every line maps to a shipped product above that real people use.</p>
+    </div>
+
+    <div class="stack-grid">
+      <div class="stack-card reveal">
+        <span class="mono">Frontend</span>
+        <h3>Interfaces that ship</h3>
+        <ul>
+          <li><b>React + TypeScript</b><span class="lvl">PAPER KNIFE</span></li>
+          <li><b>JavaScript (ES6+)</b><span class="lvl">EVERYWHERE</span></li>
+          <li><b>HTML / CSS</b><span class="lvl">PIXEL-LEVEL</span></li>
+          <li><b>3D on the web</b><span class="lvl">DISASSEMBLE</span></li>
+          <li><b>PWA + Android packaging</b><span class="lvl">SHIPPED</span></li>
+        </ul>
+      </div>
+      <div class="stack-card reveal">
+        <span class="mono">AI Engineering</span>
+        <h3>Agents, not chatbots</h3>
+        <ul>
+          <li><b>AI agents &amp; automation</b><span class="lvl">AGENTDESK</span></li>
+          <li><b>Voice AI (Hindi/Hinglish)</b><span class="lvl">AGENTDESK</span></li>
+          <li><b>LLM integration</b><span class="lvl">PRODUCTS</span></li>
+          <li><b>Prompt engineering</b><span class="lvl">DAILY</span></li>
+          <li><b>Client-side AI tooling</b><span class="lvl">PAPER KNIFE</span></li>
+        </ul>
+      </div>
+      <div class="stack-card reveal">
+        <span class="mono">Engineering</span>
+        <h3>Built like it matters</h3>
+        <ul>
+          <li><b>Git &amp; GitHub</b><span class="lvl">PUBLIC WORK</span></li>
+          <li><b>REST APIs</b><span class="lvl">FULL-STACK</span></li>
+          <li><b>Testing &amp; verification</b><span class="lvl">22/22 PASS</span></li>
+          <li><b>Product thinking</b><span class="lvl">12K USERS</span></li>
+          <li><b>Shipping fast, solo</b><span class="lvl">ALWAYS</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section id="about">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">04 — The human</p>
+        <h2>Student on paper.<br /><span class="outline">Builder in practice.</span></h2>
+      </div>
+    </div>
+
+    <div class="about-grid">
+      <div class="reveal">
+        <p class="about-lead">I’m Shaurya — a final-year CSE engineer from Lucknow who got tired of “projects” that die in a folder, so I started shipping <span class="hl">products with users, ratings and download buttons.</span></p>
+        <p class="body">Paper Knife taught me distribution. Disassemble Lab taught me depth — 106 devices, three platforms, tested like software people pay for. AgentDesk is my bet that <strong>voice AI for India must speak Hinglish</strong>, and LU PlaceMate proved I can design for three different users in one system without a single dependency.</p>
+        <p class="body">Off the keyboard I make animated comedy shorts as <strong>@pixelpulse.anim7</strong> — same obsession, different medium: hook fast, respect the audience’s time, ship it.</p>
+        <div class="now-card">
+          <span class="mono">Right now</span>
+          <p>Looking for a remote internship or entry-level role where I can ship real product from week one. Full-time from Q3 2027. Based in India, comfortable with global hours.</p>
+        </div>
+      </div>
+
+      <div class="timeline reveal" aria-label="Journey">
+        <div class="tl"><span class="when">FOUNDATION</span><div><b>Pioneer Montessori School</b><span>Class X &amp; XII — where the curiosity started.</span></div></div>
+        <div class="tl"><span class="when">2023 → 2027</span><div><b>B.Tech CSE, University of Lucknow</b><span>Second campus · 7.9 CGPA · graduating Q3 2027.</span></div></div>
+        <div class="tl"><span class="when">SHIPPED</span><div><b>Paper Knife</b><span>12,000+ active users in six weeks, 4.8/5 rating.</span></div></div>
+        <div class="tl"><span class="when">SHIPPED</span><div><b>Disassemble Lab</b><span>106+ devices in 3D · web, PWA &amp; Android · 22/22 tests.</span></div></div>
+        <div class="tl"><span class="when">SHIPPED</span><div><b>AgentDesk</b><span>Hindi/Hinglish voice AI agent, live on the web.</span></div></div>
+        <div class="tl"><span class="when">SHIPPED</span><div><b>LU PlaceMate</b><span>Three-role placement portal, live on GitHub Pages.</span></div></div>
+        <div class="tl"><span class="when">NEXT</span><div><b>Your team?</b><span>Remote-first, product-obsessed, ready to start.</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SERVICES ============ -->
+<section id="services">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div>
+        <p class="sec-kicker">05 — Work with me</p>
+        <h2>What I can build<br /><span class="outline">for your team.</span></h2>
+      </div>
+    </div>
+    <div class="svc">
+      <div class="svc-card featured reveal">
+        <div class="big">01</div>
+        <h3>AI products &amp; agents</h3>
+        <p>Voice agents, workflow automation and LLM features that do real work — designed around users, not demos. AgentDesk is the proof of concept; your product is the sequel.</p>
+      </div>
+      <div class="svc-card reveal">
+        <div class="big">02</div>
+        <h3>Web apps that ship</h3>
+        <p>React + TypeScript frontends with product polish — fast, private where it matters, and built to be used by thousands, not just reviewed by a panel.</p>
+      </div>
+      <div class="svc-card reveal">
+        <div class="big">03</div>
+        <h3>Interactive experiences</h3>
+        <p>3D product explorers, teardown visualisations and interfaces people remember. If it needs a “wow” that also loads fast on a phone, that’s my lane.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section id="contact">
+  <div class="wrap">
+    <div class="contact-box reveal">
+      <p class="sec-kicker">06 — Contact</p>
+      <h2>Let’s build something<br /><span class="outline">intelligent.</span></h2>
+      <p>One email is all it takes. Tell me what you’re building — I reply fast, and I’d rather show you a working prototype than a slide deck.</p>
+      <div class="contact-actions">
+        <a class="btn solid" href="mailto:er.shauryasrivastava@gmail.com?subject=Let%27s%20build%20something%20—%20via%20your%20portfolio">er.shauryasrivastava@gmail.com ↗</a>
+        <button class="btn ghost" type="button" id="copyEmail">Copy email</button>
+        <span class="copy-note" id="copyNote" aria-live="polite"></span>
+      </div>
+      <div class="socials">
+        <a href="https://github.com/ershaurya0227" target="_blank" rel="noopener">GitHub · @ershaurya0227 ↗</a>
+        <a href="https://www.linkedin.com/in/shaurya-srivastava-94b2b8272" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a href="https://ershaurya0227.github.io/disassemble-lab/" target="_blank" rel="noopener">Disassemble Lab ↗</a>
+        <a href="https://ershaurya0227.github.io/lu-placemate/" target="_blank" rel="noopener">LU PlaceMate ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© 2026 Shaurya Srivastava · Lucknow, India</span>
+    <span>Designed &amp; built by hand — no template.</span>
+    <a href="#top">Back to top ↑</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* marquee */
+  var words = ["AI Agents","React","TypeScript","Voice AI","3D Web","Paper Knife","12,000+ Users","Disassemble Lab","Hinglish AI","Ship Fast"];
+  var track = document.getElementById("marquee");
+  var seq = words.map(function(w){ return "<span>" + w + " ✦</span>"; }).join("");
+  track.innerHTML = seq + seq;
+
+  /* paper knife tool tiles */
+  var tools = [
+    ["Merge","Combine PDFs"],["Split","Extract pages"],["Compress","Shrink size"],
+    ["Convert","PDF ⇄ Office"],["Sign","E-signatures"],["Protect","Lock & unlock"]
+  ];
+  var icon = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#c6f24e" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>';
+  document.getElementById("pkTools").innerHTML = tools.map(function(t){
+    return '<div class="pk-tool">' + icon + t[0] + "<small>" + t[1] + "</small></div>";
+  }).join("");
+
+  /* voice waveform */
+  var wave = document.getElementById("wave"), bars = "";
+  for (var i = 0; i < 42; i++){
+    var h = 18 + Math.round(Math.abs(Math.sin(i * .55)) * 42 + (i % 5) * 3);
+    bars += '<i style="height:' + h + 'px;animation-delay:' + (i * 45) + 'ms"></i>';
+  }
+  wave.innerHTML = bars;
+
+  /* rotating role */
+  var roles = ["AI products","voice agents","3D experiences","web apps","tools with users"];
+  var rot = document.getElementById("rotator"), ri = 0;
+  if (!reduced) setInterval(function(){
+    ri = (ri + 1) % roles.length;
+    rot.style.opacity = "0";
+    setTimeout(function(){ rot.textContent = roles[ri]; rot.style.opacity = "1"; }, 220);
+  }, 2400);
+  rot.style.transition = "opacity .22s ease";
+
+  /* scroll progress + reveal + counters */
+  var bar = document.getElementById("progress");
+  window.addEventListener("scroll", function(){
+    var max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (max > 0 ? (scrollY / max) * 100 : 0) + "%";
+  }, {passive:true});
+
+  function countUp(el){
+    var target = +el.getAttribute("data-count"), t0 = null;
+    function step(ts){
+      if (!t0) t0 = ts;
+      var p = Math.min((ts - t0) / 1400, 1);
+      var v = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = v.toLocaleString("en-IN");
+      if (p < 1) requestAnimationFrame(step);
+    }
+    if (reduced) el.textContent = target.toLocaleString("en-IN");
+    else requestAnimationFrame(step);
+  }
+  if (!reduced) document.querySelectorAll(".reveal").forEach(function(el){
+    if (el.getBoundingClientRect().top > innerHeight * .92) el.classList.add("pre");
+  });
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.remove("pre");
+      e.target.classList.add("in");
+      e.target.querySelectorAll("[data-count]").forEach(countUp);
+      if (e.target.hasAttribute("data-count")) countUp(e.target);
+      io.unobserve(e.target);
+    });
+  }, {threshold:.14});
+  document.querySelectorAll(".reveal, .stats").forEach(function(el){ io.observe(el); });
+  /* safety: never leave content hidden if intersection never fires */
+  setTimeout(function(){
+    document.querySelectorAll(".reveal.pre").forEach(function(el){ el.classList.remove("pre"); el.classList.add("in"); });
+  }, 2600);
+
+  /* tilt on project mocks (fine pointers only) */
+  if (window.matchMedia("(pointer:fine)").matches && !reduced){
+    document.querySelectorAll("[data-tilt]").forEach(function(card){
+      card.addEventListener("mousemove", function(ev){
+        var r = card.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width - .5;
+        var y = (ev.clientY - r.top) / r.height - .5;
+        card.style.transform = "rotateY(" + (x * 7) + "deg) rotateX(" + (-y * 7) + "deg)";
+      });
+      card.addEventListener("mouseleave", function(){ card.style.transform = ""; });
+    });
+  }
+
+  /* neural net hero canvas */
+  var canvas = document.getElementById("net");
+  if (canvas && !reduced){
+    var ctx = canvas.getContext("2d"), nodes = [], mouse = {x:-9999, y:-9999}, running = true;
+    function size(){
+      var r = canvas.parentElement.getBoundingClientRect();
+      canvas.width = r.width; canvas.height = r.height;
+      var n = Math.min(85, Math.max(34, Math.round(r.width / 16)));
+      nodes = [];
+      for (var i = 0; i < n; i++) nodes.push({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+        r: Math.random() * 1.8 + .8
+      });
+    }
+    size();
+    window.addEventListener("resize", size);
+    canvas.parentElement.addEventListener("mousemove", function(ev){
+      var r = canvas.getBoundingClientRect();
+      mouse.x = ev.clientX - r.left; mouse.y = ev.clientY - r.top;
+    });
+    canvas.parentElement.addEventListener("mouseleave", function(){ mouse.x = -9999; mouse.y = -9999; });
+    new IntersectionObserver(function(en){ running = en[0].isIntersecting; }).observe(canvas);
+    (function draw(){
+      requestAnimationFrame(draw);
+      if (!running) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      nodes.forEach(function(p){
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        var dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+        if (d < 130 && d > 0){ p.x += dx / d * 1.1; p.y += dy / d * 1.1; }
+      });
+      for (var i = 0; i < nodes.length; i++) for (var j = i + 1; j < nodes.length; j++){
+        var a = nodes[i], b = nodes[j], dist = Math.hypot(a.x - b.x, a.y - b.y);
+        if (dist < 128){
+          ctx.strokeStyle = "rgba(198,242,78," + (0.16 * (1 - dist / 128)) + ")";
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+      nodes.forEach(function(p){
+        ctx.fillStyle = "rgba(242,243,236,.55)";
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+    })();
+  }
+
+  /* copy email */
+  var copyBtn = document.getElementById("copyEmail"), copyNote = document.getElementById("copyNote");
+  copyBtn.addEventListener("click", function(){
+    var email = "er.shauryasrivastava@gmail.com";
+    function done(ok){
+      copyNote.textContent = ok ? "Copied ✓ — talk soon." : "Copy this: " + email;
+      setTimeout(function(){ copyNote.textContent = ""; }, 4000);
+    }
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = email; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta); done(ok);
+      }catch(e){ done(false); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(email).then(function(){ done(true); }, fallback);
+    else fallback();
+  });
+
+  /* ---------- Ask Shaurya AI ---------- */
+  var log = document.getElementById("chatLog");
+  var form = document.getElementById("askForm");
+  var input = document.getElementById("askInput");
+
+  var BRAIN = [
+    {id:"greeting", p:-5, k:["hi","hii","hello","hey","heyy","namaste","yo","good morning","good afternoon","good evening"],
+     a:"Namaste! I'm the part of this portfolio that talks back. Ask me about Shaurya's projects, stack, availability or contact details — or tap one of the questions on the left."},
+    {id:"thanks", p:-4, k:["thank you","thanks","thank","dhanyavaad","shukriya","bye","goodbye","see you"],
+     a:"Anytime! If you're building something interesting, the original Shaurya is one email away: er.shauryasrivastava@gmail.com — he replies fast."},
+    {id:"ack", p:-4, k:["ok","okay","cool","nice","great","awesome","wow","interesting","perfect","good"],
+     a:"Right? There's more where that came from. Ask me about Paper Knife's 12,000+ users, the 106-device 3D lab, or how to hire him."},
+    {id:"hire", k:["why hire","hire him","hire shaurya","why should","why him","why choose","recruit","candidate","strengths","strength","stand out","stands out","different","unique","hire","hire kyun","kyun hire","kyun karein","why shaurya"],
+     a:"Because he ships. Most final-year students show coursework — Shaurya shows Paper Knife with 12,000+ active users and a 4.8/5 rating, a 3D lab covering 106+ devices across web, PWA and Android, and a Hindi voice AI agent. Give him a problem and you get a product, not a presentation.",
+     more:"Three more reasons: he builds solo end-to-end (design, code, testing, distribution), he thinks like a founder about users, and he's available for remote work now — full-time from Q3 2027. Email: er.shauryasrivastava@gmail.com"},
+    {id:"weakness", k:["weakness","weaknesses","weak point","area of improvement","kamzori"],
+     a:"Honest answer: he's early-career — this would be his first full-time team, and he knows it. What offsets that is evidence: four live products shipped solo, one with 12,000+ users. He'd rather show you working software than claim experience he doesn't have yet."},
+    {id:"best", k:["best project","flagship","top project","most impressive","impressive project","best work","favourite project","favorite project","show me his best","sabse best"],
+     a:"Paper Knife — a React + TypeScript PDF toolkit that runs 100% in the browser, so files never get uploaded. It reached 12,000+ active users in six weeks with a 4.8/5 rating. For the wow-factor one, try Disassemble Lab: type any phone or laptop from 2000 to today and watch it explode into 3D parts.",
+     more:"Paper Knife code: github.com/ershaurya0227/PaperKnife-by-Shaurya\nDisassemble Lab live: ershaurya0227.github.io/disassemble-lab/"},
+    {id:"paperknife", p:2, k:["paper knife","paperknife","paper nife","pdf toolkit","pdf tool","pdf"],
+     a:"Paper Knife is Shaurya's flagship: merge, split, compress, convert and sign PDFs — entirely client-side, so your documents never leave your device. Built with React + TypeScript. 12,000+ active users in six weeks, rated 4.8/5. Code: github.com/ershaurya0227/PaperKnife-by-Shaurya",
+     more:"The privacy angle is the product: zero files uploaded, ever — everything happens in the browser. That's why people trusted it with real documents and rated it 4.8/5."},
+    {id:"disassemble", p:2, k:["disassemble lab","disassemble","disasemble","teardown","3d lab","3d","device components","components of","explode","x ray","xray"],
+     a:"Disassemble Lab lets you search 106+ landmark phones, laptops, headphones and earphones from 2000 to today — Nokia 3310 to the latest MacBook — and explodes each one into labelled 3D components with a guided teardown and X-RAY view. Web, installable PWA and Android, 22/22 tests passing. Live: ershaurya0227.github.io/disassemble-lab/",
+     more:"Try searching iPhone, Galaxy, MacBook, Dell XPS or Nokia 3310 — each one separates into display, logic board, battery and chassis in 3D. Download: github.com/ershaurya0227/disassemble-lab/archive/refs/heads/main.zip"},
+    {id:"agentdesk", p:2, k:["agentdesk","agent desk","voice ai","voice agent","hindi voice","hinglish","voice assistant","ai agent","ai agents"],
+     a:"AgentDesk is his Hindi/Hinglish voice AI agent — built for how India actually talks. Speak a command the way you'd say it to a friend, and it turns into action. It's his bet that the next billion users won't be speaking textbook English. Live: ershaurya0227.github.io/agentdesk/static/",
+     more:"Most voice AI breaks the moment you switch to Hinglish mid-sentence. AgentDesk is designed for exactly that switch — voice in, action out, not just chat. Code: github.com/ershaurya0227/agentdesk"},
+    {id:"placemate", p:2, k:["placemate","place mate","placement portal","placement","college project","lu placemate"],
+     a:"LU PlaceMate is a placement portal with three complete role journeys: recruiter creates a drive, placement officer approves, student applies, recruiter shortlists, student sees the update. Plain HTML/CSS/JavaScript, zero dependencies, hash routing. Live: ershaurya0227.github.io/lu-placemate/",
+     more:"It's a student project (not an official University of Lucknow website) — and proof he can design one system for three very different users without a single framework or build step."},
+    {id:"projects", k:["all projects","list projects","his projects","projects","portfolio projects","what has he built","what did he build","built","project batao","projects batao","show projects","work samples","case studies","what has he made","creations"],
+     a:"Four live products:\n1. Paper Knife — client-side PDF toolkit, 12,000+ users, 4.8/5.\n2. Disassemble Lab — 106+ devices exploded in 3D, web/PWA/Android.\n3. AgentDesk — Hindi/Hinglish voice AI agent.\n4. LU PlaceMate — three-role placement portal.\nAsk me about any one of them by name.",
+     more:"Live links:\nDisassemble Lab: ershaurya0227.github.io/disassemble-lab/\nAgentDesk: ershaurya0227.github.io/agentdesk/static/\nLU PlaceMate: ershaurya0227.github.io/lu-placemate/\nPaper Knife: github.com/ershaurya0227/PaperKnife-by-Shaurya"},
+    {id:"links", k:["live demo","demo","try it","try his","live links","website links","urls","where can i try","give me links","links to try","his website","website link","try his projects","see his work","where can i see","links","link"],
+     a:"Try them live:\nDisassemble Lab: ershaurya0227.github.io/disassemble-lab/\nAgentDesk: ershaurya0227.github.io/agentdesk/static/\nLU PlaceMate: ershaurya0227.github.io/lu-placemate/\nPaper Knife code: github.com/ershaurya0227/PaperKnife-by-Shaurya\nGitHub: github.com/ershaurya0227"},
+    {id:"download", k:["download","android app","apk","install app","app download","download lab","install"],
+     a:"Disassemble Lab is the downloadable one: grab the zip from github.com/ershaurya0227/disassemble-lab/archive/refs/heads/main.zip — it includes the web app, installable PWA and the Android project. Or just open ershaurya0227.github.io/disassemble-lab/ and install it as a PWA from your browser."},
+    {id:"stack", fam:"stack", k:["tech stack","stack","skills","skill","skillset","skill set","technologies","technology","frameworks","framework","tools","programming languages","coding languages","expertise","proficient","skils","tech"],
+     a:"Core stack: React, TypeScript and modern JavaScript for products people use; AI agents, voice AI and LLM integration for the intelligent parts; 3D on the web, PWA/Android packaging, Git/GitHub and REST APIs to ship it all. Every skill maps to a live product on this page — nothing is 'familiar with'.",
+     more:"Proof map: React+TypeScript → Paper Knife (12,000+ users). 3D web + PWA/Android → Disassemble Lab. Voice AI + agents → AgentDesk. Vanilla JS, zero dependencies → LU PlaceMate."},
+    {id:"frontend", fam:"stack", k:["react","typescript","javascript","js","frontend","front end","html","css","web development","ui development"],
+     a:"Yes — React + TypeScript is his home turf: Paper Knife is built with it and serves 12,000+ users. He's equally comfortable in vanilla JavaScript (LU PlaceMate has zero dependencies) and cares about pixel-level HTML/CSS. This very page is hand-built, no template."},
+    {id:"otherlang", fam:"stack", k:["python","java","c++","node","nodejs","backend","back end","database","sql","mongodb","mysql","php","golang","rust","kotlin","swift","flutter","django","spring"],
+     a:"Straight answer: his proven core is JavaScript/TypeScript, React, AI agents and voice AI — that's where the shipped products are. AgentDesk runs its own backend with REST APIs, so he's full-stack capable. For a specific language requirement, ask him directly: er.shauryasrivastava@gmail.com — he'll tell you exactly where he stands."},
+    {id:"aiexperience", fam:"ai", k:["ai experience","artificial intelligence","machine learning","ml","llm","llms","genai","generative ai","prompt engineering","ai skills","ai projects","deep learning","nlp","ai engineer","ai engineering"],
+     a:"His AI work is product-shaped: AgentDesk (Hindi/Hinglish voice agent that turns speech into actions), LLM integration in real products, and this portfolio's own Ask-AI. He builds agents that do work, not chatbots that do demos. Live proof: ershaurya0227.github.io/agentdesk/static/"},
+    {id:"whyai", fam:"ai", k:["why ai","passion","passionate","motivation","motivated","interest in ai","why does he build","interests","interest"],
+     a:"Because AI is the first technology that lets one person ship what used to take a team — and he's living proof: four products, solo. His angle is making it work for real users, including the next billion who speak Hinglish, not textbook English."},
+    {id:"availability", k:["available","availability","start date","when can he start","can he start","join","joining","notice period","notice","open to work","looking for a job","looking for job","job hunt","internship","internships","full time","part time","entry level","kab join","join kar","available hai","start"],
+     a:"Yes — he's open to remote internships and entry-level roles now, and full-time from Q3 2027 when he graduates. Based in Lucknow, India, prefers remote/WFH, and is comfortable working global hours. Fastest way in: er.shauryasrivastava@gmail.com",
+     more:"No notice period drama: as a final-year student he can start an internship right away and plan full-time from Q3 2027. Remote-first, global-hours friendly."},
+    {id:"location", fam:"loc", k:["where does he live","where is he based","based","location","lives","live","hometown","from where","kahan rehta","kahan se","city","country","lucknow","where is he from","where is he"],
+     a:"Lucknow, India — and working worldwide. He's remote-first and comfortable with global hours, so your timezone is not a problem. Email: er.shauryasrivastava@gmail.com"},
+    {id:"remote", fam:"loc", k:["remote","work from home","wfh","hybrid","onsite","on site","relocate","relocation","us hours","timezone","time zone","night shift","global hours","work hours","overlap","office"],
+     a:"Remote/WFH is his preference and he's set up for it — comfortable with global hours, including US overlap. For hybrid or relocation, that's a conversation to have with him directly: er.shauryasrivastava@gmail.com. He won't waste your time either way."},
+    {id:"visa", fam:"loc", k:["passport","visa","sponsorship","work authorization","work authorisation","authorized to work","authorised to work","eligible to work","immigration","work permit"],
+     a:"Straight answer: he's based in India and doesn't have a passport yet, so remote worldwide is the clean path right now — no sponsorship needed for that. For anything onsite abroad, talk to him directly: er.shauryasrivastava@gmail.com"},
+    {id:"contact", k:["contact","email","reach him","reach out","linkedin","phone number","phone","whatsapp","mobile number","contact kaise","sampark","connect with him","get in touch","mail id","email id","github profile","github"],
+     a:"Email: er.shauryasrivastava@gmail.com\nGitHub: github.com/ershaurya0227\nLinkedIn: linkedin.com/in/shaurya-srivastava-94b2b8272\nEmail is fastest — he replies quickly, especially if you're building something interesting."},
+    {id:"resume", k:["resume","cv","curriculum vitae","biodata"],
+     a:"His resume (CV) is one email away: er.shauryasrivastava@gmail.com — or connect on LinkedIn: linkedin.com/in/shaurya-srivastava-94b2b8272. Short version: final-year CSE, four live products, Paper Knife at 12,000+ users and 4.8/5."},
+    {id:"education", k:["education","college","university","degree","cgpa","gpa","study","studies","b tech","btech","graduate","graduation","graduating","school","academic","padhai","qualification","qualifications","marks","percentage","student"],
+     a:"B.Tech in Computer Science at the University of Lucknow (second campus), 7.9 CGPA, graduating Q3 2027. Schooling at Pioneer Montessori School. The degree is the foundation — the shipped products above are the argument."},
+    {id:"experience", k:["work experience","internship experience","professional experience","experience","experiance","worked","career","background","work history","previous job","employment","jobs he has done"],
+     a:"His experience is product-shaped: four live products, one with 12,000+ users, built and shipped solo end-to-end — design, code, testing, distribution. He's now looking for his first team to do that with, ideally remote and product-obsessed.",
+     more:"The receipts: Paper Knife 12,000+ users in six weeks at 4.8/5; Disassemble Lab 106+ devices, three platforms, 22/22 tests; AgentDesk voice AI live; LU PlaceMate three role journeys, zero dependencies."},
+    {id:"about", k:["who is shaurya","who is he","about shaurya","about him","introduce","introduction","himself","kaun hai","shaurya kaun","bio","who"],
+     a:"Shaurya Srivastava — final-year CSE engineer from Lucknow who builds AI products people actually use. Creator of Paper Knife (12,000+ users), Disassemble Lab (106+ devices in 3D), AgentDesk (Hinglish voice AI) and LU PlaceMate. Off-duty he makes animated comedy shorts as @pixelpulse.anim7.",
+     more:"Student on paper, builder in practice: open to remote internships and entry-level roles now, full-time from Q3 2027. Ask me about any project by name, or email him: er.shauryasrivastava@gmail.com"},
+    {id:"pitch", k:["pitch","elevator pitch","one line","summary","summarise","summarize","in short","brief","tell me everything","everything about","overview","profile"],
+     a:"One line: Shaurya is a final-year CSE engineer who ships AI products with real users — 12,000+ on Paper Knife alone. Slightly longer: React/TypeScript + AI agents + voice AI + 3D web, four live products, remote-ready now, full-time Q3 2027."},
+    {id:"achievements", k:["achievements","achievement","accomplishments","awards","award","recognition","users","rating","stats","numbers","milestones","traction","success"],
+     a:"The numbers: Paper Knife — 12,000+ active users in six weeks, 4.8/5 rating. Disassemble Lab — 106+ devices modelled, 2000 to today, 22/22 tests passing, shipped on web, PWA and Android. Four live products total, all built solo while still in college."},
+    {id:"services", fam:"svc", k:["services","freelance","freelancer","build for","build us","build me","hire for a project","project work","consultancy","consulting","what can he build","can he build","develop for","client work","kaam karwana","build our","build a","bana sakta","bana sakte","website bana","app bana"],
+     a:"Three lanes: (1) AI products and agents — voice agents, automation, LLM features that do real work. (2) Web apps that ship — React + TypeScript with product polish. (3) Interactive experiences — 3D explorers and interfaces people remember. Email him what you're building: er.shauryasrivastava@gmail.com"},
+    {id:"pricing", fam:"svc", k:["charge","charges","pricing","price","cost","rate","rates","fees","budget","quote","kitna charge","how much does he charge","how much does it cost","how much will it cost"],
+     a:"Depends on scope — he quotes per project after understanding what you're building, and he'd rather show a working prototype than argue over a slide deck. Email the details: er.shauryasrivastava@gmail.com"},
+    {id:"salary", k:["salary","ctc","package","compensation","expected salary","salary expectation","stipend","kitni salary","salary kitni","pay"],
+     a:"That's a conversation for Shaurya himself — his priority right now is the right team and real product work. Email him at er.shauryasrivastava@gmail.com and ask directly; he'll give you a straight answer."},
+    {id:"goals", k:["goals","goal","future plans","future","vision","dream","ambition","five years","5 years","long term","plans","aim","aspire"],
+     a:"Near term: join a product-obsessed team (remote-first) and ship AI features real users love. Longer term: keep building products at the intersection of AI and the next billion users — the AgentDesk bet. The pattern so far: pick a real problem, ship, get users, repeat."},
+    {id:"currently", k:["currently","right now","what is he doing","doing now","current status","these days","abhi kya","status","nowadays"],
+     a:"Final-year B.Tech CSE at the University of Lucknow, building in public on GitHub (@ershaurya0227), and open to remote internships and entry-level roles now — full-time from Q3 2027."},
+    {id:"oss", k:["open source","opensource","github projects","github repos","repositories","repos","contributions","contribute"],
+     a:"His work is public on GitHub as @ershaurya0227 — Paper Knife, Disassemble Lab, AgentDesk and LU PlaceMate are all there to read, run and judge. Start here: github.com/ershaurya0227"},
+    {id:"creative", k:["animation","animated","youtube","instagram","reels","shorts","hobby","hobbies","creative","pixelpulse","content creator","video editing","comedy"],
+     a:"Yes, there's a creative side: he makes vertical animated comedy shorts for Reels/Shorts as @pixelpulse.anim7 — hook fast, punchline faster. Same shipping instinct, different medium."},
+    {id:"team", k:["team","teamwork","collaboration","collaborate","communication","leadership","soft skills","work with others","lead"],
+     a:"He's shipped solo end-to-end so far — which means he owns problems fully and communicates in working software. What he's looking for now is exactly the next step: a team to build with, review with, and learn from. Remote-first, global hours."},
+    {id:"dsa", k:["dsa","data structures","algorithms","leetcode","coding challenges","problem solving","competitive programming"],
+     a:"His CSE foundation covers the theory, and his problem-solving evidence is product-shaped: a client-side PDF engine, a 106-device 3D system, a voice agent. For specifics on any technical bar you have, ask him directly: er.shauryasrivastava@gmail.com"},
+    {id:"meta", k:["are you real","real ai","are you ai","are you a chatbot","chatbot","how do you work","how were you built","this portfolio built","this website","this site","who built you","chatgpt","gpt","language model","trained on","your model","how does this work"],
+     a:"Honest answer: Shaurya hand-built me into this page — I'm an instant knowledge engine over his verified profile, so I answer questions about him accurately and immediately, with no waiting and no made-up facts. Anything beyond that, email the original: er.shauryasrivastava@gmail.com"},
+    {id:"interview", k:["interview","schedule a call","schedule","meeting","call with him","talk to him","book a call","discussion","call"],
+     a:"Easy: email er.shauryasrivastava@gmail.com with a couple of times that suit you — he's in India (IST) and comfortable with global hours. Or connect first on LinkedIn: linkedin.com/in/shaurya-srivastava-94b2b8272"},
+    {id:"certs", k:["certification","certifications","certificate","certificates","courses","course","hackathon","hackathons","competition","competitions"],
+     a:"No certificate wall here — his evidence is shipped products with users: 12,000+ on Paper Knife, 4.8/5 rating, 106+ devices in Disassemble Lab. If a specific credential matters for your role, email him: er.shauryasrivastava@gmail.com"},
+    {id:"spoken", fam:"lang", k:["languages does he speak","speak","speaks","spoken language","fluent","language skills","hindi","english"],
+     a:"Hindi and Hinglish natively, English professionally — which is exactly why AgentDesk exists: he builds voice AI for how India actually talks, switching languages mid-sentence."},
+    {id:"languages", fam:"lang", k:["languages","language"],
+     a:"Spoken: Hindi, Hinglish and English. Programming: TypeScript and JavaScript are his proven core (React on top), with AI agents, voice AI and LLM integration. Ask me about his stack for the full picture."},
+    {id:"age", k:["age","how old","old is he","date of birth","dob","birthday"],
+     a:"His age isn't listed here — what matters for work: final-year B.Tech CSE, graduating Q3 2027, open to remote internships and entry-level roles now."},
+    {id:"references", k:["references","reference","testimonials","testimonial","reviews","feedback"],
+     a:"The loudest reference is usage: 12,000+ active users rating Paper Knife 4.8/5. For anything formal, email him and he'll sort it out: er.shauryasrivastava@gmail.com"},
+    {id:"name", k:["his name","full name","name kya","name"],
+     a:"Shaurya Srivastava — final-year CSE engineer from Lucknow, builder of Paper Knife, Disassemble Lab, AgentDesk and LU PlaceMate."}
+  ];
+  var FALLBACK = "Good question — that one's beyond what I know about him, and I don't make things up. I can answer about his projects, stack, availability, education, location or contact details. For anything else, email the original: er.shauryasrivastava@gmail.com";
+  var ALIASES = {paperknife:"paperknife",papernife:"paperknife",paperknif:"paperknife",disassemble:"disassemble",disasemble:"disassemble",dissassemble:"disassemble",agentdesk:"agentdesk",placemate:"placemate"};
+  var lastTopic = null;
+
+  function normalize(s){
+    return " " + String(s).toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9+]+/g," ").replace(/\s+/g," ").trim() + " ";
+  }
+  function answerFor(qRaw){
+    var q = normalize(qRaw);
+    var compact = q.replace(/ /g,"");
+    var scored = BRAIN.map(function(item){
+      var bestKw = 0, hits = 0;
+      item.k.forEach(function(kw){
+        var needle = normalize(kw);
+        if (q.indexOf(needle) !== -1){
+          hits++;
+          var s = needle.trim().length + (needle.trim().split(" ").length - 1) * 6;
+          if (s > bestKw) bestKw = s;
+        }
+      });
+      return {item:item, score: bestKw + Math.max(0, hits - 1) * 2};
+    });
+    Object.keys(ALIASES).forEach(function(alias){
+      if (compact.indexOf(alias) !== -1){
+        scored.forEach(function(s){ if (s.item.id === ALIASES[alias]) s.score += 30; });
+      }
+    });
+    scored.sort(function(x,y){
+      if (y.score !== x.score) return y.score - x.score;
+      return (y.item.p || 0) - (x.item.p || 0);
+    });
+    var top = scored[0], second = scored[1];
+    var projectIds = ["paperknife","disassemble","agentdesk","placemate"];
+    var mentioned = null;
+    scored.forEach(function(s){ if (!mentioned && projectIds.indexOf(s.item.id) !== -1 && s.score > 0) mentioned = s.item; });
+    function entryById(id){ var found = null; BRAIN.forEach(function(it){ if (it.id === id) found = it; }); return found; }
+    if (/\b(download|apk|install)\b/.test(q)){
+      lastTopic = "download";
+      if (mentioned && mentioned.id !== "disassemble") return mentioned.a + (mentioned.more ? "\n" + mentioned.more : "");
+      return entryById("download").a;
+    }
+    if (/\b(link|links|url)\b/.test(q)){
+      if (mentioned){ lastTopic = mentioned.id; return mentioned.a + (mentioned.more ? "\n" + mentioned.more : ""); }
+      lastTopic = "links";
+      return entryById("links").a;
+    }
+    var followUp = /(tell me more|more details|more detail|elaborate|link please|send link|share link|download link|what else|go on|continue)/.test(q) ||
+      /^\s*(more|details|detail|link|links|download|website|url|github|try it|show me|and then|really)\s*$/.test(q);
+    if (followUp && lastTopic && top.score < 14){
+      var prev = null;
+      BRAIN.forEach(function(item){ if (item.id === lastTopic) prev = item; });
+      if (prev && prev.more) return prev.more;
+      if (prev && prev.id !== "links") return "That's the headline on that one. Want the links, his stack, or how to contact him? Email works too: er.shauryasrivastava@gmail.com";
+    }
+    if (!top || top.score === 0) return FALLBACK;
+    lastTopic = top.item.id;
+    var wantsTwo = /\b(and|aur)\b|&/.test(String(qRaw).toLowerCase()) || (String(qRaw).match(/\?/g) || []).length > 1;
+    if (wantsTwo && second && second.score >= 4 && second.item.id !== top.item.id &&
+        (!top.item.fam || top.item.fam !== second.item.fam) && top.item.p !== -5 && second.item.p !== -5){
+      return top.item.a + "\n\n" + second.item.a;
+    }
+    return top.item.a;
+  }
+  function linkify(text){
+    var esc = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return esc.replace(/(er\.shauryasrivastava@gmail\.com|github\.com\/[A-Za-z0-9_.\/-]+|ershaurya0227\.github\.io\/[A-Za-z0-9_.\/-]*|linkedin\.com\/[A-Za-z0-9_.\/-]+)/g, function(m){
+      var trail = "";
+      while (/[.,]$/.test(m)){ trail = m.slice(-1) + trail; m = m.slice(0,-1); }
+      var href = m.indexOf("@") !== -1 ? "mailto:" + m : "https://" + m;
+      return '<a href="' + href + '" target="_blank" rel="noopener">' + m + "</a>" + trail;
+    });
+  }
+
+  function addMsg(text, who){
+    var div = document.createElement("div");
+    div.className = "msg " + who;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+  function botReply(text){
+    var bubble = addMsg("", "bot");
+    bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    setTimeout(function(){
+      if (reduced){ bubble.innerHTML = linkify(text); log.scrollTop = log.scrollHeight; return; }
+      var i = 0;
+      bubble.textContent = "";
+      var timer = setInterval(function(){
+        i += 3;
+        bubble.textContent = text.slice(0, i);
+        log.scrollTop = log.scrollHeight;
+        if (i >= text.length){ clearInterval(timer); bubble.innerHTML = linkify(text); log.scrollTop = log.scrollHeight; }
+      }, 12);
+    }, 620);
+  }
+  function ask(q){
+    q = q.trim();
+    if (!q) return;
+    addMsg(q, "me");
+    botReply(answerFor(q));
+  }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    ask(input.value);
+    input.value = "";
+    input.focus();
+  });
+  document.querySelectorAll("#chips .chip").forEach(function(chip){
+    chip.addEventListener("click", function(){ ask(chip.textContent); });
+  });
+
+  botReply("Namaste — I'm Shaurya.AI, trained on exactly one subject. Ask me why you should hire him, or tap a question to start.");
+})();
+</script>
+</body>
+</html>
