@@ -2,6 +2,8 @@
 
 A dark, award-style AI portfolio with **Ask Shaurya AI** — a working chat that answers recruiter questions about projects, stack, availability and contact details.
 
+![Hero](docs/screenshots/hero.png)
+
 ## ⬇️ Download / Try it
 
 - **Live:** https://ershaurya0227.github.io/shaurya-ai-portfolio/
@@ -10,10 +12,19 @@ A dark, award-style AI portfolio with **Ask Shaurya AI** — a working chat that
 
 ## Featured projects
 
-- **Paper Knife – PDF Studio** — React/TypeScript, 100% client-side PDF toolkit, 12,000+ active users in six weeks, 4.8/5.
+- **FolioForge** — 27 client-side PDF tools (organise, OCR convert, edit, sign, watermark, inspect), zero uploads, dark mode, Android build, 460/460 checks. Live: https://ershaurya0227.github.io/folio-forge/
+- **Vigil** — uptime & incident monitor: scheduled probes from your browser tab, 2-failure incident confirmation, p50/p95 latency, SLO budget, status view, webhooks, 640/640 checks. Live: https://ershaurya0227.github.io/vigil/
 - **Disassemble Lab** — 3D teardown bench: search any mobile, laptop, headphones or earphones from 2000 to today and see every component exploded. Live: https://ershaurya0227.github.io/disassemble-lab/
 - **AgentDesk** — Hindi/Hinglish voice AI agent with tools, memory and an approval gate.
 - **LU PlaceMate** — student placement-portal concept for University of Lucknow students. Live: https://ershaurya0227.github.io/lu-placemate/
+
+## Screenshots
+
+![Selected work — FolioForge and Vigil](docs/screenshots/work.png)
+
+![Ask Shaurya AI](docs/screenshots/ask-ai.png)
+
+![Mobile](docs/screenshots/mobile.png)
 
 ## About
 
@@ -25,4 +36,4 @@ Final-year B.Tech Computer Science (2023–2027), University of Lucknow, CGPA 7.
 
 ## Tech
 
-Single self-contained `index.html` — vanilla HTML/CSS/JavaScript, interactive neural-network canvas, client-side chat brain (tested 112/112 recruiter-style questions including Hinglish, typos and follow-ups). No dependencies to install.
+Single self-contained `index.html` — vanilla HTML/CSS/JavaScript, interactive neural-network canvas, client-side chat brain answering recruiter-style questions including Hinglish and typos. No dependencies to install.
